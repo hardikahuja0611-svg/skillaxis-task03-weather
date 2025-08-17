@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather Dashboard</title>
+<style>
+body{font-family:Inter,system-ui,Arial,sans-serif;background:#0b1222;color:#e5e7eb;margin:0}
+.wrap{max-width:900px;margin:40px auto;padding:0 16px}
+.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:18px}
+input,button{padding:10px;border-radius:10px;border:1px solid #1f2937;background:#0b1222;color:#e5e7eb}
+button{background:#3b82f6;border-color:#3b82f6;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+.tile{background:#0b1222;border:1px solid #1f2937;border-radius:12px;padding:12px;text-align:center}
+.muted{color:#94a3b8}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <h1>Weather Dashboard</h1>
+  <p class="muted">Enter a city and get current weather using OpenWeather API.</p>
+  <div class="card">
+    <form id="form">
+      <input id="city" placeholder="e.g., Mumbai" required/>
+      <input id="apiKey" placeholder="OpenWeather API Key" required/>
+      <button type="submit">Get Weather</button>
+      <span id="status" class="muted"></span>
+    </form>
+    <div id="result" class="grid" style="display:none">
+      <div class="tile">
+        <div id="w-city" class="muted"></div>
+        <h2 id="w-temp">--</h2>
+        <div id="w-desc">--</div>
+      </div>
+      <div class="tile"><div>Humidity</div><h2 id="w-hum">--</h2></div>
+      <div class="tile"><div>Wind</div><h2 id="w-wind">--</h2></div>
+    </div>
+  </div>
+  <p class="muted">Get a free key at <a href="https://openweathermap.org/api" target="_blank">openweathermap.org</a>.</p>
+</div>
+<script>
+async function fetchWeather(city,key){
+  const url=`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${key}&units=metric`;
+  const res=await fetch(url);
+  if(!res.ok) throw new Error('City not found');
+  return res.json();
+}
+document.getElementById('form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const city=document.getElementById('city').value.trim();
+  const key=document.getElementById('apiKey').value.trim();
+  const status=document.getElementById('status');
+  status.textContent='Loading...';
+  try{
+    const data=await fetchWeather(city,key);
+    document.getElementById('result').style.display='grid';
+    document.getElementById('w-city').textContent=data.name+', '+data.sys.country;
+    document.getElementById('w-temp').textContent=Math.round(data.main.temp)+'°C';
+    document.getElementById('w-desc').textContent=data.weather[0].main+' · '+data.weather[0].description;
+    document.getElementById('w-hum').textContent=data.main.humidity+'%';
+    document.getElementById('w-wind').textContent=data.wind.speed+' m/s';
+    status.textContent='';
+  }catch(err){
+    status.textContent='Error: '+err.message;
+    document.getElementById('result').style.display='none';
+  }
+});
+</script>
+</body></html>
